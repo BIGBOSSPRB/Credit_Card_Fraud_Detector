@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fraud Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .safe {
+            background: #d4edda;
+            color: #155724;
+        }
+        .risky {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Transaction Fraud Checker</h1>
+    
+    <form id="fraudForm">
+        <!-- Distance from Home -->
+        <div class="form-group">
+            <label for="distance_from_home">Distance from Home (miles):</label>
+            <input type="number" id="distance_from_home" step="0.01" required 
+                   placeholder="e.g., 57.88" min="0">
+        </div>
+        
+        <!-- Distance from Last Transaction -->
+        <div class="form-group">
+            <label for="distance_from_last_transaction">Distance from Last Transaction (miles):</label>
+            <input type="number" id="distance_from_last_transaction" step="0.0001" required
+                   placeholder="e.g., 0.3111" min="0">
+        </div>
+        
+        <!-- Ratio to Median Purchase Price -->
+        <div class="form-group">
+            <label for="ratio_to_median_purchase_price">Price Ratio to Median:</label>
+            <input type="number" id="ratio_to_median_purchase_price" step="0.0001" required
+                   placeholder="e.g., 1.9459" min="0">
+        </div>
+        
+        <!-- Repeat Retailer -->
+        <div class="form-group">
+            <label for="repeat_retailer">Repeat Retailer:</label>
+            <select id="repeat_retailer" required>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+        
+        <!-- Used Chip -->
+        <div class="form-group">
+            <label for="used_chip">Used Chip (EMV):</label>
+            <select id="used_chip" required>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+        
+        <!-- Used PIN Number -->
+        <div class="form-group">
+            <label for="used_pin_number">Used PIN Number:</label>
+            <select id="used_pin_number" required>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+        
+        <!-- Online Order -->
+        <div class="form-group">
+            <label for="online_order">Online Order:</label>
+            <select id="online_order" required>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+        
+        <button type="submit">Check Fraud Risk</button>
+    </form>
+    
+    <div id="result" class="result">
+        <h3>Analysis Result:</h3>
+        <p>Fraud Probability: <span id="probability">0</span>%</p>
+        <p>Risk Level: <span id="riskLevel">Low</span></p>
+        <p>Recommendation: <span id="recommendation">-</span></p>
+    </div>
+    
+    <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+        <h4>💡 Try this test data:</h4>
+        <p>Copy these values for testing:</p>
+        <ul>
+            <li>Distance from Home: 57.88</li>
+            <li>Distance from Last Transaction: 0.3111</li>
+            <li>Price Ratio: 1.9459</li>
+            <li>Repeat Retailer: Yes</li>
+            <li>Used Chip: Yes</li>
+            <li>Used PIN: No</li>
+            <li>Online Order: No</li>
+        </ul>
+    </div>
+
+    <script>
+        document.getElementById('fraudForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect all form data
+            const formData = {
+                distance_from_home: parseFloat(document.getElementById('distance_from_home').value),
+                distance_from_last_transaction: parseFloat(document.getElementById('distance_from_last_transaction').value),
+                ratio_to_median_purchase_price: parseFloat(document.getElementById('ratio_to_median_purchase_price').value),
+                repeat_retailer: parseInt(document.getElementById('repeat_retailer').value),
+                used_chip: parseInt(document.getElementById('used_chip').value),
+                used_pin_number: parseInt(document.getElementById('used_pin_number').value),
+                online_order: parseInt(document.getElementById('online_order').value)
+            };
+            
+            console.log("Sending data:", formData);
+            
+            // Send to Flask API
+            fetch('http://127.0.0.1:5000/analyze-risk', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(result => {
+                console.log("Received result:", result);
+                
+                const probability = (result.fraud_probability * 100).toFixed(2);
+                const isRisky = result.fraud_probability > 0.5;
+                
+                // Update result display
+                document.getElementById('probability').textContent = probability;
+                document.getElementById('riskLevel').textContent = isRisky ? 'HIGH RISK 🚨' : 'Low Risk ✅';
+                
+                // Add recommendation
+                document.getElementById('recommendation').textContent = 
+                    isRisky ? 'Consider blocking this transaction' : 'Transaction appears safe';
+                
+                // Show and style result box
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = isRisky ? 'result risky' : 'result safe';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error connecting to server. Make sure Flask is running on port 5000.');
+            });
+        });
+        
+        // Pre-fill with test data for easy testing
+        window.onload = function() {
+            document.getElementById('distance_from_home').value = "57.88";
+            document.getElementById('distance_from_last_transaction').value = "0.3111";
+            document.getElementById('ratio_to_median_purchase_price').value = "1.9459";
+            // Selects will default to first option (Yes/1)
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fraud Detection System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 500px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; cursor: pointer; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .low-risk { background: #d4edda; color: #155724; }
+        .high-risk { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fraud Risk Analyzer</h1>
+        
+        <form id="fraudForm">
+            <!-- Add input fields for ALL features your model expects -->
+            <!-- Example: (Replace with your actual feature names) -->
+            <div class="form-group">
+                <label for="amount">Transaction Amount:</label>
+                <input type="number" id="amount" step="0.01" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category:</label>
+                <input type="text" id="category" required>
+            </div>
+            
+            <!-- Add more fields based on your model's features -->
+            <div class="form-group">
+                <label for="age">User Age:</label>
+                <input type="number" id="age">
+            </div>
+            
+            <!-- Add ALL other features your model was trained on -->
+            
+            <button type="submit">Analyze Risk</button>
+        </form>
+        
+        <div id="result" class="result" style="display:none;">
+            <h3>Analysis Result:</h3>
+            <p>Fraud Probability: <span id="probability">0</span>%</p>
+            <p>Risk Level: <span id="riskLevel">Low</span></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fraudForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Collect form data - MAKE SURE THIS MATCHES YOUR MODEL'S FEATURES
+            const formData = {
+                amount: parseFloat(document.getElementById('amount').value),
+                category: document.getElementById('category').value,
+                age: parseInt(document.getElementById('age').value),
+                // Add all other fields here
+            };
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/analyze-risk', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                const probability = (result.fraud_probability * 100).toFixed(2);
+                
+                // Display result
+                document.getElementById('probability').textContent = probability;
+                document.getElementById('riskLevel').textContent = 
+                    result.fraud_probability > 0.5 ? 'HIGH RISK' : 'Low Risk';
+                
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                resultDiv.className = result.fraud_probability > 0.5 ? 
+                    'result high-risk' : 'result low-risk';
+                    
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error connecting to the server');
+            }
+        });
+    </script>
+</body>
+</html>

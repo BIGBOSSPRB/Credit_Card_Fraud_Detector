@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Credit Card Fraud Detection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <div class="container">
+        <div class="header">
+            <h1>Credit Card Fraud Detection System</h1>
+            <p>Enter transaction details to analyze fraud risk probability</p>
+        </div>
+        
+        <div class="content">
+            <form id="fraudForm">
+                <div class="form-grid">
+                    <!-- Left Column -->
+                    <div>
+                        <div class="form-group">
+                            <label for="distance_from_home">Distance from Home (miles)</label>
+                            <input type="number" id="distance_from_home" step="0.0001" min="0" required 
+                                   placeholder="e.g., 57.8778">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="distance_from_last_transaction"> Distance from Last Transaction (miles)</label>
+                            <input type="number" id="distance_from_last_transaction" step="0.0000001" min="0" required
+                                   placeholder="e.g., 0.31114">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ratio_to_median_purchase_price">Ratio to Median Purchase Price</label>
+                            <input type="number" id="ratio_to_median_purchase_price" step="0.0001" min="0" required
+                                   placeholder="e.g., 1.9459">
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column -->
+                    <div>
+                        <div class="form-group">
+                            <label for="repeat_retailer">Repeat Retailer</label>
+                            <select id="repeat_retailer" required>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="used_chip">Used Chip (EMV)</label>
+                            <select id="used_chip" required>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="used_pin_number">Used PIN Number</label>
+                            <select id="used_pin_number" required>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="online_order">Online Order</label>
+                            <select id="online_order" required>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="analyze-btn">Analyze Fraud Risk</button>
+                    <button type="button" onclick="resetForm()" class="reset-btn">Reset</button>
+                </div>
+            </form>
+            
+            <div id="status" class="status"></div>
+            
+            <div id="result" class="result-container">
+                <div class="result-header">
+                    <h2>Analysis Result</h2>
+                    <span id="riskBadge" class="risk-badge">LOW RISK</span>
+                </div>
+                
+                <div class="probability-text">
+                    Fraud Probability: <span id="probability">0</span>%
+                </div>
+                
+                <div class="probability-bar">
+                    <div id="probabilityFill" class="probability-fill" style="width: 0%"></div>
+                </div>
+                
+                <div class="recommendation">
+                    <h3>Recommendation:</h3>
+                    <p id="recommendation">Based on the analysis, this transaction appears to be legitimate.</p>
+                </div>
+            </div>
+            
+            
+        </div>
+    </div><p>
+    The
+    one
+    who
+    rejects
+    this
+    project
+    is
+    gay</p> 
+
+    <script src="script.js"></script>
+
+</body>
+</html>
